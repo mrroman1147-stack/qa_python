@@ -33,21 +33,25 @@ class TestBooksCollector:
         collector.add_new_book('Гордость и предубеждение')
         assert collector.get_book_genre('Гордость и предубеждение') == ''
 
-    # set_book_genre: валидный жанр, жанр не из списка, книги нет в словаре
-    @pytest.mark.parametrize(
-        'name, genre, expected_result, add_book',
-        [
-            ('Гордость и предубеждение', 'Детективы', 'Детективы', True),
-            ('Гордость и предубеждение', 'Роман', '', True),   # жанра нет в списке
-            ('Несуществующая книга', 'Детективы', None, False)  # книги нет в books_genre
-        ]
-    )
-    def test_set_book_genre(self, name, genre, expected_result, add_book):
+    # set_book_genre: валидный жанр устанавливается для существующей книги
+    def test_set_book_genre_valid(self):
         collector = BooksCollector()
-        if add_book:
-            collector.add_new_book(name)
-        collector.set_book_genre(name, genre)
-        assert collector.get_book_genre(name) == expected_result
+        collector.add_new_book('Гордость и предубеждение')
+        collector.set_book_genre('Гордость и предубеждение', 'Детективы')
+        assert collector.get_book_genre('Гордость и предубеждение') == 'Детективы'
+
+    # жанр не из списка genre — жанр книги не меняется
+    def test_set_book_genre_not_in_genre_list(self):
+        collector = BooksCollector()
+        collector.add_new_book('Гордость и предубеждение')
+        collector.set_book_genre('Гордость и предубеждение', 'Роман')
+        assert collector.get_book_genre('Гордость и предубеждение') == ''
+
+    # книги нет в books_genre — get_book_genre возвращает None
+    def test_set_book_genre_book_not_added(self):
+        collector = BooksCollector()
+        collector.set_book_genre('Несуществующая книга', 'Детективы')
+        assert collector.get_book_genre('Несуществующая книга') is None
 
     # get_books_with_specific_genre: из нескольких книг выбираем по жанру
     def test_get_books_with_specific_genre(self):
